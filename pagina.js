@@ -4,17 +4,8 @@
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var raiz = document.documentElement, cuerpo = document.body;
 
-  // ---------- letra y contraste ----------
-  [['letra', 'grande'], ['contraste', 'contraste']].forEach(function (p) {
-    var b = document.getElementById(p[0]), antes = '';
-    function pon(v) {
-      raiz.classList.toggle(p[1], v); b.setAttribute('aria-pressed', v);
-      try { localStorage.setItem(p[0], v ? '1' : ''); } catch (e) {}
-    }
-    try { antes = localStorage.getItem(p[0]); } catch (e) {}
-    if (antes) pon(true);
-    b.addEventListener('click', function () { pon(!raiz.classList.contains(p[1])); });
-  });
+  // (letra y contraste: en comun.js, igual en todas las páginas)
+  var avisar = window.avisar || function () {};
 
   // ---------- escuchar: la voz del propio celular ----------
   var voz = window.speechSynthesis, activo = null, turno = 0;
@@ -57,7 +48,7 @@
   correo();
   var copiar = $('#copiar');
   copiar.addEventListener('click', function () {
-    var t = copiar.dataset.copiar, listo = function () { copiar.textContent = 'Correo copiado'; setTimeout(function () { copiar.textContent = 'Copiar el correo'; }, 2500); };
+    var t = copiar.dataset.copiar, listo = function () { copiar.textContent = 'Correo copiado'; avisar('Correo copiado'); setTimeout(function () { copiar.textContent = 'Copiar el correo'; }, 2500); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(listo, viejo); else viejo();
     function viejo() { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
       document.body.appendChild(a); a.select(); try { document.execCommand('copy'); listo(); } catch (x) {} document.body.removeChild(a); }
@@ -96,16 +87,34 @@
     var xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
     var mm = [Math.min.apply(0, xs), Math.min.apply(0, ys), Math.max.apply(0, xs), Math.max.apply(0, ys)];
 
+    // en el visor, los botones flotan sobre el mapa: «Ver todo» encuadra en lo que queda libre y los nombres los esquivan (14-12)
+    function botones() {
+      if (caja.id !== 'visor-mapa') return [];
+      var c = caja.getBoundingClientRect();
+      return $$('.visor-mover button, .visor-botones button').map(function (b) {
+        var q = b.getBoundingClientRect(); return [q.left - c.left - 4, q.top - c.top - 4, q.right - c.left + 4, q.bottom - c.top + 4];
+      });
+    }
+    var abajo = 0, corre = 0;   // píxeles tapados abajo, y cuánto correr el centro hacia un lado
     this.todo = function () {
-      var w = caja.clientWidth, h = caja.clientHeight;
+      var W = caja.clientWidth, H = caja.clientHeight, w = W, h = H;
       if (!w || !h) return;
+      var bs = botones(), izq = 0, der = W; abajo = corre = 0;
+      if (bs.length) {
+        var tope = Math.min.apply(0, bs.map(function (b) { return b[1]; }));
+        if (tope >= 240) { abajo = H - tope; h = tope; }          // de pie: el mapa va arriba de los botones
+        else {                                                    // acostado: va entre los dos grupos
+          bs.forEach(function (b) { if (b[2] < W / 2) izq = Math.max(izq, b[2]); else der = Math.min(der, b[0]); });
+          w = der - izq; corre = (izq + der - W) / 2;
+        }
+      }
       var esc = Math.max((mm[2] - mm[0]) / Math.max(60, w - 110), (mm[3] - mm[1]) / Math.max(60, h - 110)); // metros por píxel
-      this.v = { x: (mm[0] + mm[2]) / 2, y: (mm[1] + mm[3]) / 2, e: esc, max: esc * 1.3 };
+      this.v = { x: (mm[0] + mm[2]) / 2 - corre * esc, y: (mm[1] + mm[3]) / 2 + abajo / 2 * esc, e: esc, max: esc * 1.3 };
       this.pinta();
     };
     this.pinta = function () {
       var v = self.v, w = caja.clientWidth, h = caja.clientHeight, e = v.e;
-      v.x = Math.min(mm[2] + 300, Math.max(mm[0] - 300, v.x)); v.y = Math.min(mm[3] + 300, Math.max(mm[1] - 300, v.y));
+      v.x = Math.min(mm[2] + 300 + Math.abs(corre) * e, Math.max(mm[0] - 300 - Math.abs(corre) * e, v.x)); v.y = Math.min(mm[3] + 300 + abajo / 2 * e, Math.max(mm[1] - 300, v.y));
       svg.setAttribute('viewBox', [v.x - w * e / 2, v.y - h * e / 2, w * e, h * e].join(' '));
       while (capa.firstChild) capa.removeChild(capa.firstChild);
       var T = parseFloat(getComputedStyle(raiz).fontSize) * 0.8, ocupa = [], textos = el('g');
@@ -119,6 +128,7 @@
       var mx = function (x) { return (x - w / 2) * e + v.x; }, my = function (y) { return (y - h / 2) * e + v.y; };
       var bot = caja.parentNode.querySelector('.ampliar'); // los nombres no quedan bajo el botón
       if (bot) ocupa.push([bot.offsetLeft - 4, bot.offsetTop - 4, w, h]);
+      ocupa = ocupa.concat(botones());
       // flechas de sentido, como las del cartel (flechas.py): círculo del color de la línea con una punta blanca, una por tramo recto
       var F = L.f.map(function (q) { return [px(q[0]), py(q[1])]; }), total = 0, hecho = 0, R = 6.5;
       for (var s = 1; s < F.length; s++) total += Math.hypot(F[s][0] - F[s - 1][0], F[s][1] - F[s - 1][1]);
@@ -204,21 +214,24 @@
   // ---------- mapa a la vista, con las líneas del paradero que tienen recorrido ----------
   var grande = $('.mapa.alto'), fichas = $$('.elegir button'), claves = fichas.map(function (f) { return f.dataset.ver; });
   function resto(k) { return claves.filter(function (c) { return c !== k; }); }
-  function elige(k) {
+  function elige(k, anunciar) {
     var L = window.MAPA.lineas[k];
     fichas.forEach(function (f) { f.setAttribute('aria-pressed', f.dataset.ver === k); });
     $('.cual').textContent = L.nombre + ' → ' + L.destino;
+    if (anunciar) avisar('Mapa: ' + L.nombre + ', va a ' + L.destino);
     grande.dataset.mapa = k; $('.mapa-vista', grande).textContent = '';
     grande._m = new Mapa($('.mapa-vista', grande), k, resto(k)); grande._m.todo();
   }
-  fichas.forEach(function (f) { f.addEventListener('click', function () { elige(f.dataset.ver); }); });
+  fichas.forEach(function (f) { f.addEventListener('click', function () { elige(f.dataset.ver, true); }); });
   elige(claves[0]);
   $('#letra').addEventListener('click', function () { grande._m.todo(); $$('details.linea').forEach(chico); });
 
   var visor = $('#visor'), hueco = $('#visor-mapa'), M = null, dedos = {};
   $$('.mapa').forEach(function (b) {
     b.addEventListener('click', function () {
-      $('#visor-titulo').textContent = window.MAPA.lineas[b.dataset.mapa].nombre + ' → ' + window.MAPA.lineas[b.dataset.mapa].destino;
+      var L = window.MAPA.lineas[b.dataset.mapa];
+      $('#visor-titulo').textContent = L.nombre + ' → ' + L.destino;
+      visor.setAttribute('aria-label', 'Mapa: ' + L.nombre + ', va a ' + L.destino);
       hueco.textContent = ''; dedos = {}; visor.showModal(); M = new Mapa(hueco, b.dataset.mapa, b === grande ? resto(b.dataset.mapa) : []); M.todo();
     });
   });
@@ -226,6 +239,15 @@
   $('#mas').addEventListener('click', function () { M.zoom(1 / 1.6); });
   $('#menos').addEventListener('click', function () { M.zoom(1.6); });
   $('#todo').addEventListener('click', function () { M.todo(); });
+  var PASO = { n: [0, 1], s: [0, -1], o: [1, 0], e: [-1, 0] };   // mover hacia el norte = el dibujo baja
+  function mover(k) { var p = PASO[k]; M.mueve(p[0] * hueco.clientWidth / 3, p[1] * hueco.clientHeight / 3); }
+  $$('[data-mover]').forEach(function (b) { b.addEventListener('click', function () { mover(b.dataset.mover); }); });
+  visor.addEventListener('keydown', function (e) {
+    var k = { ArrowUp: 'n', ArrowDown: 's', ArrowLeft: 'o', ArrowRight: 'e' }[e.key];
+    if (k && M) { e.preventDefault(); mover(k); }
+    else if ((e.key === '+' || e.key === '=') && M) { e.preventDefault(); M.zoom(1 / 1.6); }
+    else if (e.key === '-' && M) { e.preventDefault(); M.zoom(1.6); }
+  });
   hueco.addEventListener('pointerdown', function (e) {
     try { hueco.setPointerCapture(e.pointerId); } catch (x) {}
     dedos[e.pointerId] = [e.clientX, e.clientY];
