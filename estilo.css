@@ -132,15 +132,39 @@ h2.elija{background:none;color:var(--texto);font-size:1.4rem;padding:1.1rem 1rem
 .destinos-caja{margin:.8rem 1rem 0;border:2px solid var(--borde);border-radius:.6rem;overflow:hidden;line-height:0}
 .destinos-mapa{display:block;width:100%;height:auto;font-family:"Source Sans",Roboto,"Segoe UI",sans-serif}
 .destinos-lista{list-style:none;padding:0 1rem;margin-top:.4rem}
-.destinos-lista>li{padding:.9rem 0;border-bottom:1px solid var(--borde)}
-.destinos-lista h3{display:flex;align-items:center;font-size:1.35rem;margin:0}
-.destinos-lista h3 .flecha{width:1.1rem;height:.8rem;margin-right:.4rem}
-.destinos-lista p{margin-top:.2rem;color:var(--suave);font-weight:600}
+.destinos-lista>li{border-bottom:1px solid var(--borde)}
+.destino summary{min-height:4rem;padding:.7rem 0}
+.dn{flex:1;min-width:0}
+.dn strong{display:flex;align-items:center;font-size:1.35rem;line-height:1.15}
+.dn .flecha{width:1.1rem;height:.8rem;margin-right:.4rem;flex:none}
+.cuenta{display:block;margin-top:.15rem;color:var(--suave);font-weight:600}
+.destino-detalle{padding:0 0 1rem}
+.rumbo{color:var(--suave);font-weight:600;margin-bottom:.3rem}
+.destino-detalle h4{display:flex;align-items:center;gap:.5rem;margin:.7rem 0 0;font-size:1.05rem}
+.destino-detalle h4 .modo{height:1.15rem;width:2.3rem}
 .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin-top:.6rem}
 .chips li{display:flex;align-items:center;gap:.5rem;font-size:.95rem;line-height:1.2;color:var(--suave)}
 .chips .cuadro{width:4.2rem;max-width:none}
 .modo-fila{display:flex;align-items:center;gap:.8rem;padding:.9rem 1rem 0}
 .modo-fila .cuadro{width:5rem}
 .modo-fila p{font-size:1.05rem;line-height:1.4}
+
+/* barra de arriba: Inicio y menú de paraderos (14-12) */
+.barra{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.5rem;background:#161618;color:#fff;padding:.35rem .6rem;border-bottom:1px solid #3d3d42;z-index:5}
+.barra a,.barra summary{display:flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:0 .6rem;border-radius:.5rem;color:#fff;font-weight:700;font-size:1.05rem;text-decoration:none}
+.barra .inicio svg{width:1.3rem;height:1.3rem}
+.barra .inicio[aria-current]{background:#2d2d31}
+.menu summary{border:2px solid #fff;padding:0 .7rem}
+.menu summary .abrir{width:1.2rem}
+.menu[open] summary{background:#fff;color:#161618}
+.menu-caja{position:absolute;right:.6rem;top:calc(100% + .3rem);width:min(21rem,calc(100vw - 1.2rem));background:var(--fondo);color:var(--texto);border:2px solid var(--texto);border-radius:.6rem;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.25);overflow:hidden}
+.menu-caja ul{list-style:none}
+.menu-caja a{display:flex;justify-content:space-between;align-items:center;gap:.6rem;min-height:3.2rem;padding:.4rem 1rem;border-radius:0;color:var(--texto);border-bottom:1px solid var(--borde)}
+.menu-caja a span{font-weight:400;color:var(--suave);white-space:nowrap}
+.menu-caja a[aria-current]{background:var(--panel)}
+.menu-caja a[aria-current]::after{content:"Usted está aquí";font-size:.85rem;font-weight:600;color:var(--suave);order:3}
+.menu-caja .otros a{font-weight:600}
+.menu-caja .otros li:last-child a{border-bottom:0}
+.barra + header{padding-top:.8rem}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
