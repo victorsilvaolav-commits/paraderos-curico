@@ -44,10 +44,9 @@
       '&body=' + encodeURIComponent('Hola:\r\n\r\nQuiero avisar de un problema en un paradero.\r\n\r\nParadero: ' + d.nombre +
         '\r\nCódigo: ' + d.codigo + '\r\nProblema: ' + p + '\r\n\r\nDetalle: ');
   }
-  $$('input[name=problema]').forEach(function (i) { i.addEventListener('change', correo); });
-  correo();
+  if (enviar) { $$('input[name=problema]').forEach(function (i) { i.addEventListener('change', correo); }); correo(); }
   var copiar = $('#copiar');
-  copiar.addEventListener('click', function () {
+  if (copiar) copiar.addEventListener('click', function () {
     var t = copiar.dataset.copiar, listo = function () { copiar.textContent = 'Correo copiado'; avisar('Correo copiado'); setTimeout(function () { copiar.textContent = 'Copiar el correo'; }, 2500); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(listo, viejo); else viejo();
     function viejo() { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
