@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es-CL"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Que el paradero informe · Informe</title>
+<style>
+@font-face{font-family:"Source Sans";src:url(fuentes/SourceSans.woff2) format("woff2");font-weight:200 900;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#d9d9d4;color:#161618;font:400 1.06rem/1.3 "Source Sans",Roboto,"Segoe UI",sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px #161618}
+.barra{flex:none;display:flex;align-items:center;gap:.5rem;background:#161618;color:#fff;padding:.45rem .7rem}
+.barra h1{flex:1;min-width:0;margin:0;font-size:1.15rem;line-height:1.1;font-weight:700}
+.barra h1 small{display:block;font-size:.85rem;font-weight:400;margin-top:.1rem}
+.bt{min-height:2.75rem;min-width:2.75rem;padding:.3rem .8rem;border:2px solid #fff;border-radius:.6rem;background:none;color:#fff;font-weight:600}
+.bt:disabled{opacity:.35;cursor:default}
+main{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;touch-action:pan-y pinch-zoom;background:radial-gradient(ellipse at 50% 40%,#e9e8e3,#c3c2bc)}
+main.cerca{touch-action:auto}
+/* --papel: tono del papel. --gi y --gd: grosor de las hojas que quedan a cada lado */
+#libro{--papel:#fdfbf6;--gi:0px;--gd:0px;position:relative;perspective:2200px;cursor:grab}
+#libro.gira{cursor:grabbing}
+.hoja{position:absolute;top:0;height:100%;background:var(--papel);box-shadow:0 .5rem 1.4rem #0004}
+.hoja img{display:block;width:100%;height:100%;mix-blend-mode:multiply;user-select:none;-webkit-user-drag:none}
+.hoja::before{content:"";position:absolute;top:2px;bottom:-2px;background:repeating-linear-gradient(to right,#fffdf8 0 1px,#bdbab1 1px 2px);z-index:-1;box-shadow:0 .5rem 1rem #0003}
+#der::before{left:100%;width:var(--gd)}#izq::before{right:100%;width:var(--gi)}
+.vacia{visibility:hidden}
+#izq{left:0}#der{right:0}
+#libro.una #der{left:0;width:100%}#libro.una #izq{display:none}
+#libro.dos .hoja{width:50%}
+.hoja::after{content:"";position:absolute;inset:0;pointer-events:none}
+#izq::after{background:linear-gradient(to left,#0000004d,#0000001a 3%,#0000 11%)}
+#der::after{background:linear-gradient(to right,#0000004d,#0000001a 3%,#0000 11%)}
+#libro.una #der::after{background:linear-gradient(to right,#00000026,#0000 7%)}
+#giro{position:absolute;top:0;height:100%;transform-style:preserve-3d;z-index:3;pointer-events:none}
+.tira{position:absolute;top:0;left:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.cara{position:absolute;inset:0;background-color:var(--papel);background-repeat:no-repeat;background-blend-mode:multiply;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cara.atras{transform:rotateY(180deg)}
+.cara i{position:absolute;inset:0;background:#000;opacity:0}
+#sombra{position:absolute;top:0;height:100%;z-index:2;pointer-events:none}
+.pie{flex:none;display:flex;align-items:center;justify-content:center;gap:.6rem;background:#161618;color:#fff;padding:.45rem .7rem}
+#num{min-width:8.2rem;text-align:center;font-weight:600}
+.pie svg{width:1.5rem;height:1.1rem;fill:currentColor;display:block;margin:auto}
+dialog{border:0;padding:0;color:inherit;background:#fff;max-width:none;max-height:none}
+#indice{margin:0 0 0 auto;width:min(25rem,100%);height:100dvh;overflow:auto}
+#indice::backdrop{background:#0009}
+.cab{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#161618;color:#fff;padding:.5rem .8rem;z-index:1}
+.cab h2{margin:0;font-size:1.25rem}
+#indice ol{list-style:none;margin:0;padding:0}
+#indice li button{display:flex;justify-content:space-between;gap:1rem;width:100%;min-height:3rem;align-items:center;text-align:left;padding:.5rem .9rem;border:0;border-bottom:1px solid #bdbdb8;background:none}
+#indice li button:focus-visible{outline:3px solid #161618;outline-offset:-3px;box-shadow:none}
+#indice li button[aria-current]{background:#ecece8;font-weight:700}
+.pdf{display:block;margin:1rem;padding:.8rem;border:2px solid #161618;border-radius:.6rem;text-align:center;font-weight:700;text-decoration:none}
+#lupa{width:100vw;height:100dvh;background:#d9d9d4}
+#lupa[open]{display:flex;flex-direction:column}
+#ver{flex:1;min-height:0;overflow:auto}
+#ver img{display:block;height:auto;width:calc(var(--z,1)*126vw);max-width:none;margin:auto}
+@media(min-width:900px){#ver img{width:calc(var(--z,1)*min(92vw,80rem))}}
+@media(max-width:359px){.pie{gap:.3rem;padding-inline:.3rem}.pie .bt{padding-inline:.4rem}#num{min-width:7rem;font-size:.95rem}}
+.letra{font-size:1.2rem;min-width:3.6rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body>
+<header class="barra"><h1>Que el paradero informe<small>Víctor Silva Olave</small></h1><button class="bt" id="bi">Índice</button></header>
+<main><div id="libro"><div class="hoja" id="izq"></div><div class="hoja" id="der"></div></div></main>
+<nav class="pie" aria-label="Páginas">
+<button class="bt" id="ant" aria-label="Página anterior"><svg viewBox="0 0 24 18"><path d="M10 0 1 9l9 9 2.4-2.4L7.500 10.700H23V7.300H7.500l4.900-4.900z"/></svg></button>
+<span id="num" aria-live="polite"></span>
+<button class="bt" id="sig" aria-label="Página siguiente"><svg viewBox="0 0 24 18"><path d="m14 0 9 9-9 9-2.400-2.400 4.900-4.900H1V7.300h15.500l-4.900-4.900z"/></svg></button>
+<button class="bt" id="bl">Leer</button></nav>
+<dialog id="indice" aria-labelledby="ti"><div class="cab"><h2 id="ti">Índice</h2><button class="bt" data-cerrar>Cerrar</button></div>
+<a class="pdf" href="informe.pdf">Abrir en PDF (para lector de pantalla o para guardarlo)</a><ol><li><button data-p="1"><span>Portada</span><b>1</b></button></li><li><button data-p="2"><span>Resumen</span><b>2</b></button></li><li><button data-p="10"><span>Introducción</span><b>10</b></button></li><li><button data-p="11"><span>1. Entendiendo el problema</span><b>11</b></button></li><li><button data-p="14"><span>2. Justificación</span><b>14</b></button></li><li><button data-p="17"><span>3. Objetivos</span><b>17</b></button></li><li><button data-p="18"><span>4. Marco teórico</span><b>18</b></button></li><li><button data-p="20"><span>5. Referentes</span><b>20</b></button></li><li><button data-p="26"><span>6. Conceptos clave</span><b>26</b></button></li><li><button data-p="27"><span>7. Hipótesis</span><b>27</b></button></li><li><button data-p="28"><span>8. Metodología y resultados</span><b>28</b></button></li><li><button data-p="36"><span>9. Mapa de proyecto</span><b>36</b></button></li><li><button data-p="44"><span>10. Modelo de solución sistémico</span><b>44</b></button></li><li><button data-p="47"><span>11. Propuesta de solución</span><b>47</b></button></li><li><button data-p="59"><span>12. Lineamientos de diseño</span><b>59</b></button></li><li><button data-p="74"><span>13. Modelo de negocios</span><b>74</b></button></li><li><button data-p="80"><span>Conclusiones y proyecciones</span><b>80</b></button></li><li><button data-p="84"><span>Referencias bibliográficas</span><b>84</b></button></li></ol></dialog>
+<dialog id="lupa" aria-label="Página ampliada"><div class="cab"><h2 id="tl"></h2><button class="bt" data-cerrar>Cerrar</button></div><div id="ver" tabindex="0"></div><div class="pie"><button class="bt" id="la" aria-label="Página anterior"><svg viewBox="0 0 24 18"><path d="M10 0 1 9l9 9 2.4-2.4L7.500 10.700H23V7.300H7.500l4.900-4.900z"/></svg></button><button class="bt letra" id="lm" aria-label="Achicar" disabled>A−</button><button class="bt letra" id="lp" aria-label="Agrandar">A+</button><button class="bt" id="ls" aria-label="Página siguiente"><svg viewBox="0 0 24 18"><path d="m14 0 9 9-9 9-2.400-2.400 4.900-4.900H1V7.300h15.500l-4.900-4.900z"/></svg></button></div></dialog>
+<script>
+const N=89,R=1445/1870,$=i=>document.getElementById(i),libro=$('libro'),zona=document.querySelector('main');
+let sigue=0;let p=Math.min(N,Math.max(1,+location.hash.slice(1)||1)),dos=false,ocupado=false;
+const src=n=>`paginas/${String(n).padStart(2,'0')}.webp`;
+const img=n=>n>=1&&n<=N?`<img src="${src(n)}" alt="Página ${n} del Informe" draggable="false">`:'';
+const poner=(e,n)=>{e.innerHTML=img(n);e.classList.toggle('vacia',!img(n))};
+// en el computador, las páginas van de a dos: par a la izquierda, impar a la derecha
+const par=n=>n%2?[n-1,n]:[n,n+1];
+const cargar=n=>{if(n<1||n>N)return;const i=new Image;i.src=src(n);return i.decode().catch(()=>{})};
+const doble=n=>dos?par(n):[0,n];
+const correr=f=>libro.style.transform=f?`translateX(${-25*f}%)`:'';   // la portada, sola, va al centro
+function pintar(){
+  const[a,b]=doble(p);poner($('izq'),a);poner($('der'),b);correr(dos&&!a?1:0);
+  const g=dos?9:5;libro.style.setProperty('--gi',a?Math.round(g*p/N)+'px':'0px');libro.style.setProperty('--gd',Math.round(g*(N-p)/N)+'px');
+  const v=[a,b].filter(n=>n>=1&&n<=N);
+  $('num').textContent=(v.length>1?`Páginas ${v.join(' y ')}`:`Página ${v[0]}`)+` de ${N}`;
+  $('ant').disabled=v[0]<=1;$('sig').disabled=v[v.length-1]>=N;
+  history.replaceState(null,'','#'+p);
+  for(let k=1;k<=3;k++){cargar(p+k);cargar(p-k)}
+}
+let porMedir=false;   // si cambia el tamaño a mitad de un giro, se mide al terminar
+function medir(){
+  if(g){porMedir=true;return}
+  dos=zona.clientWidth>zona.clientHeight*1.15&&zona.clientWidth>=800;
+  const W=zona.clientWidth-26,H=zona.clientHeight-24,r=dos?R*2:R,h=Math.min(H,W/r);
+  libro.className=dos?'dos':'una';libro.style.height=h+'px';libro.style.width=h*r+'px';pintar();
+}
+// La hoja que gira son 32 tiras: el borde va adelante y el lomo atrás, y por eso se curva.
+// Siempre va de la página menor (t=0) a la mayor (t=1); para volver, se recorre al revés.
+const T=32,ATRASO=.42,suave=c=>{c=Math.min(1,Math.max(0,c));return c*c*(3-2*c)};
+let g=null,rumbo=0;
+function tomar(q){
+  q=Math.min(N,Math.max(1,q));
+  const A=doble(p),B=doble(q);if(A[1]===B[1])return null;
+  const av=q>p,[lo,hi]=av?[A,B]:[B,A],W=libro.clientWidth/(dos?2:1),w=W/T;
+  poner($('izq'),lo[0]);poner($('der'),hi[1]);
+  const caja=document.createElement('div'),som=document.createElement('div');caja.id='giro';som.id='sombra';
+  caja.style.left=dos?'50%':'0';caja.style.width=W+'px';
+  const fondo=(n,k)=>n>=1&&n<=N?`background-image:url(${src(n)});background-size:${W}px 100%;background-position:${-k*w}px 0`:'';
+  let h='';
+  for(let i=0;i<T;i++)h+=`<div class="tira" style="width:${w+.7}px"><div class="cara" style="${fondo(lo[1],i)}"><i></i></div><div class="cara atras" style="${dos?fondo(hi[0],T-1-i):''}"><i></i></div></div>`;
+  caja.innerHTML=h;libro.append(som,caja);libro.classList.add('gira');
+  const tiras=[...caja.children].map(e=>[e,...e.querySelectorAll('i')]);
+  g={q,av,t:av?0:1,
+    set(t){
+      this.t=t=Math.min(1,Math.max(0,t));let x=0,z=.5;
+      tiras.forEach(([e,f,d],i)=>{
+        const a=-Math.PI*suave(t*(1+ATRASO)-ATRASO*(1-(i+1)/T));
+        e.style.transform=`translate3d(${x}px,0,${z}px) rotateY(${a}rad)`;
+        x+=w*Math.cos(a);z-=w*Math.sin(a);
+        const s=Math.sin(-a);f.style.opacity=.3*s*s+.04*s;d.style.opacity=.2*s+(dos?0:.03);
+      });
+      const l=Math.abs(x),an=Math.min(W*.22,W-l),fz=Math.sin(Math.PI*t)*.38,base=dos?W:0;
+      som.style.width=Math.max(0,an)+'px';
+      som.style.left=(x>=0?base+l:base-l-an)+'px';
+      som.style.background=`linear-gradient(to ${x>=0?'right':'left'},rgba(0,0,0,${fz}),transparent)`;
+      som.style.display=!dos&&x<0?'none':'';
+      if(dos&&!lo[0])correr(1-suave(t));
+    },
+    quitar(){caja.remove();som.remove();libro.classList.remove('gira');g=null;ocupado=false;rumbo=0;if(porMedir){porMedir=false;medir()}}
+  };
+  g.set(g.t);return g;
+}
+function soltar(meta,ms=780){
+  const y=g,de=y.t,dur=Math.max(180,ms*Math.abs(meta-de)),t0=performance.now();ocupado=true;rumbo=meta===(y.av?1:0)?y.q:p;
+  return new Promise(ok=>{const paso=n=>{
+    if(g!==y)return ok();
+    const k=Math.min(1,Math.max(0,(n-t0)/dur)),e=de>0&&de<1?1-(1-k)**2:k<.5?2*k*k:1-2*(1-k)**2;
+    y.set(de+(meta-de)*e);
+    if(k<1)return requestAnimationFrame(paso);
+    if(meta===(y.av?1:0))p=y.q;
+    pintar();y.quitar();if(sigue){const s=sigue;sigue=0;ir(s)}ok();
+  };requestAnimationFrame(paso)});
+}
+const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+async function ir(q){
+  q=Math.min(N,Math.max(1,q));
+  if(ocupado||g){sigue=q;return}
+  if(doble(q)[1]===doble(p)[1])return;
+  if(quieto()){p=q;return pintar()}
+  ocupado=true;rumbo=q;await Promise.all(doble(q).map(cargar));
+  if(!tomar(q)){ocupado=false;rumbo=0;return}
+  return soltar(g.av?1:0);
+}
+const destino=(s,n=p)=>dos?(s>0?par(n)[1]+1:par(n)[0]-1):n+s;
+const pasar=s=>ir(destino(s,sigue||rumbo||p));   // si ya va girando, cuenta desde la página a la que va
+$('ant').onclick=()=>pasar(-1);$('sig').onclick=()=>pasar(1);
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='ArrowRight')pasar(1);if(e.key==='ArrowLeft')pasar(-1)});
+// con el dedo o el mouse: la hoja sigue el movimiento; al soltar, termina de pasar o vuelve
+const V=window.visualViewport,cerca=()=>V&&V.scale>1.05;
+V&&V.addEventListener('resize',()=>zona.classList.toggle('cerca',cerca()));
+let x0=null,y0,xa,ta,vel=0,mio=false;
+zona.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary){if(mio&&g)soltar(g.av?0:1);x0=null;mio=false;return}
+  if(cerca()||e.button)return;x0=xa=e.clientX;y0=e.clientY;ta=e.timeStamp;vel=0;mio=false});
+zona.addEventListener('pointermove',e=>{
+  if(x0===null||!e.isPrimary||quieto())return;
+  const dx=e.clientX-x0;
+  if(!mio){
+    if(ocupado||Math.abs(dx)<9||Math.abs(dx)<Math.abs(e.clientY-y0))return;
+    const q=destino(dx<0?1:-1);if(q<1||q>N||!tomar(q))return;
+    mio=true;zona.setPointerCapture(e.pointerId);
+  }
+  vel=(e.clientX-xa)/Math.max(1,e.timeStamp-ta);xa=e.clientX;ta=e.timeStamp;
+  const c=Math.max(0,g.av?-dx:dx)/(libro.clientWidth*.95);g.set(g.av?c:1-c);
+});
+const fin=e=>{
+  if(x0===null||!e.isPrimary)return;
+  const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+  if(mio){mio=false;if(!g)return;const s=g.av?-1:1,va=e.type!=='pointercancel'&&(vel*s>.25||(dx*s>libro.clientWidth*.3&&vel*s>-.2));return soltar(va===g.av?1:0)}
+  if(e.type==='pointercancel'||cerca())return;
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))pasar(dx<0?1:-1);
+  else if(Math.abs(dx)<9&&Math.abs(dy)<9){const m=libro.getBoundingClientRect(),u=(e.clientX-m.left)/m.width;if(!dos&&u>.25&&u<.75)$('bl').click();else pasar(u>.5?1:-1)}
+};
+zona.addEventListener('pointerup',fin);zona.addEventListener('pointercancel',fin);
+// al abrir en la portada, la hoja se levanta un poco una vez, para mostrar que se hojea
+if(p===1&&!quieto())setTimeout(async()=>{
+  if(ocupado||g||p!==1||x0!==null)return;await cargar(dos?3:2);
+  if(ocupado||g||p!==1||x0!==null||!tomar(destino(1)))return;
+  ocupado=true;const y=g,t0=performance.now();
+  const paso=n=>{if(g!==y)return;const k=Math.min(1,(n-t0)/1300);y.set(.2*Math.sin(Math.PI*k)**2);if(k<1)return requestAnimationFrame(paso);pintar();y.quitar();if(sigue){const s=sigue;sigue=0;ir(s)}};
+  requestAnimationFrame(paso)},900);
+$('bi').onclick=()=>{let u;document.querySelectorAll('#indice li button').forEach(b=>{b.removeAttribute('aria-current');if(+b.dataset.p<=p)u=b});u&&u.setAttribute('aria-current','true');$('indice').showModal()};
+document.querySelectorAll('#indice li button').forEach(b=>b.onclick=()=>{$('indice').close();ir(+b.dataset.p)});
+document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('indice').onclick=e=>{if(e.target===$('indice'))$('indice').close()};
+// lectura: la página en grande, con tres tamaños, y se puede seguir pasando páginas
+let talla=1;const TALLAS=[1,1.4,1.9],ver=$('ver');
+function leer(){
+  const v=doble(p).filter(n=>n>=1&&n<=N);$('tl').textContent=$('num').textContent;ver.innerHTML=v.map(img).join('');
+  $('la').disabled=$('ant').disabled;$('ls').disabled=$('sig').disabled;
+  if(!$('lupa').open)$('lupa').showModal();ver.scrollTo(ver.scrollWidth*.1,0);   // parte donde empieza el texto
+}
+function tallar(d){
+  const k=TALLAS.indexOf(talla)+d;if(!TALLAS[k])return;
+  const cx=(ver.scrollLeft+ver.clientWidth/2)/ver.scrollWidth,cy=(ver.scrollTop+ver.clientHeight/2)/ver.scrollHeight;
+  talla=TALLAS[k];ver.style.setProperty('--z',talla);$('lm').disabled=!k;$('lp').disabled=k===TALLAS.length-1;
+  ver.scrollTo(cx*ver.scrollWidth-ver.clientWidth/2,cy*ver.scrollHeight-ver.clientHeight/2);
+}
+const hojear=s=>{const q=destino(s);if(q<1||q>N)return;p=q;pintar();leer()};
+$('bl').onclick=()=>{if(!ocupado&&!g)leer()};
+$('lm').onclick=()=>tallar(-1);$('lp').onclick=()=>tallar(1);$('la').onclick=()=>hojear(-1);$('ls').onclick=()=>hojear(1);
+medir();new ResizeObserver(medir).observe(zona);
+</script></body></html>
