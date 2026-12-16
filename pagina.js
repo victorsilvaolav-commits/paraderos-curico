@@ -36,23 +36,6 @@
   });
   if (voz) { voz.getVoices(); window.addEventListener('pagehide', function () { voz.cancel(); }); }
 
-  // ---------- correo a Tránsito ----------
-  var enviar = $('#enviar');
-  function correo() {
-    var d = cuerpo.dataset, p = $('input[name=problema]:checked').value;
-    enviar.href = 'mailto:' + d.correo + '?subject=' + encodeURIComponent('Paradero ' + d.codigo + ' (' + d.nombre + '): ' + p) +
-      '&body=' + encodeURIComponent('Hola:\r\n\r\nQuiero avisar de un problema en un paradero.\r\n\r\nParadero: ' + d.nombre +
-        '\r\nCódigo: ' + d.codigo + '\r\nProblema: ' + p + '\r\n\r\nDetalle: ');
-  }
-  if (enviar) { $$('input[name=problema]').forEach(function (i) { i.addEventListener('change', correo); }); correo(); }
-  var copiar = $('#copiar');
-  if (copiar) copiar.addEventListener('click', function () {
-    var t = copiar.dataset.copiar, listo = function () { copiar.textContent = 'Correo copiado'; avisar('Correo copiado'); setTimeout(function () { copiar.textContent = 'Copiar el correo'; }, 2500); };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(listo, viejo); else viejo();
-    function viejo() { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
-      document.body.appendChild(a); a.select(); try { document.execCommand('copy'); listo(); } catch (x) {} document.body.removeChild(a); }
-  });
-
   // ---------- mapas ----------
   var NS = 'http://www.w3.org/2000/svg';
   function el(n, a, t) {
